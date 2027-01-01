@@ -13,7 +13,7 @@ const toHash = (code) => code.replace(' ', '-');
 // ===== Lettura dei simboli usati nell'appendice =====
 function formatYear(year) {
   if (year === '+') return 'Prima del 1986';
-  if (year === '−') return 'Presumibilmente dal 1986 in poi';
+  if (year === '−') return 'Dal 1986 in poi';
   return year;
 }
 
@@ -44,14 +44,16 @@ function buildCard(comune, fusions, onClose) {
 
   const card = h('article', { className: 'card' },
     close,
-    h('h3', {}, comune.nome, ' ', h('span', { className: 'code' }, comune.codice))
+    h('h3', {}, `${comune.nome} (${comune.codice.replace(' ', '\u00A0')})`)
   );
 
   if (isExamined(comune)) {
     card.append(h('ul', { className: 'surveys' }, ...comune.inchieste.map((q) =>
       h('li', {},
-        h('strong', {}, formatYear(q.anno)),
-        ...(q.frazione ? [h('div', {}, h('em', {}, q.frazione))] : []),
+        h('div', { className: 'survey-head' },
+          h('span', { className: 'survey-year' }, formatYear(q.anno)),
+          ...(q.frazione ? [h('span', { className: 'survey-place' }, q.frazione)] : [])
+        ),
         h('div', {}, `M: ${formatInformants(q.m, 'nessuno')}`),
         h('div', {}, `F: ${formatInformants(q.f, 'nessuna')}`)
       ))));
@@ -60,9 +62,10 @@ function buildCard(comune, fusions, onClose) {
   }
 
   for (const { istituito, data } of mergersOf(comune.nome, fusions)) {
-    card.append(h('p', {}, `Fusione: ${istituito} (${formatDate(data)}).`));
+    card.append(h('p', { className: 'card-note' }, `Parte del comune di ${istituito} dal ${formatDate(data)}`));
   }
   if (comune.nota) card.append(h('p', { className: 'card-note' }, comune.nota));
+  
   return card;
 }
 
@@ -90,19 +93,16 @@ function buildDialog({ nome, nota, fusioni }) {
   return dialog;
 }
 
-function buildLegend(dialog) {
+function buildLegend() {
   const entries = [
     ['', 'Comuni esaminati'],
     ['is-light', 'Comuni non esaminati'],
     ['is-dark', 'Capoluogo di provincia']
   ];
-  const button = h('button', { type: 'button', className: 'btn', onclick: () => dialog.showModal() }, 'Fusioni e note');
-  button.setAttribute('aria-haspopup', 'dialog');
   return h('section', { className: 'panel-legend' },
     h('h2', {}, 'Legenda dei colori'),
     h('ul', { className: 'legend-key' }, ...entries.map(([className, label]) =>
-      h('li', {}, h('span', { className: `swatch ${className}` }), label))),
-    button
+      h('li', {}, h('span', { className: `swatch ${className}` }), label)))
   );
 }
 
@@ -193,7 +193,7 @@ function render(data) {
   const details = h('section', { className: 'panel-details' });
   details.setAttribute('aria-label', 'Schede dei comuni selezionati');
   details.setAttribute('aria-live', 'polite');
-  const clear = h('button', { type: 'button', className: 'btn', onclick: () => select([...selected], false) }, 'Cancella selezione');
+  const clear = h('button', { type: 'button', className: 'btn btn-secondary', onclick: () => select([...selected], false) }, 'Cancella selezione');
 
   function renderSelection() {
     svg.querySelectorAll('.is-selected').forEach((area) => area.classList.remove('is-selected'));
@@ -252,9 +252,11 @@ function render(data) {
   addEventListener('hashchange', readHash);
 
   const dialog = buildDialog(province);
+  const openDialog = h('button', { type: 'button', className: 'btn btn-secondary', onclick: () => dialog.showModal() }, 'Fusioni e note');
+  openDialog.setAttribute('aria-haspopup', 'dialog');
   layout.append(
-    details,
-    buildLegend(dialog),
+    h('div', { className: 'panel-cards' }, openDialog, details),
+    buildLegend(),
     h('section', { className: 'panel-list' },
       h('h2', {}, `Comuni della provincia di ${province.nome}`),
       search, filter, status, list, clear),
