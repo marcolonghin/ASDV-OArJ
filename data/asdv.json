@@ -89,7 +89,8 @@
     "fusioni": [
       {"istituito": "Due Carrare", "data": "1995-03-24", "soppressi": ["Carrara San Giorgio", "Carrara Santo Stefano"]},
       {"istituito": "Borgo Veneto", "data": "2018-02-17", "soppressi": ["Megliadino San Fidenzio", "Saletto", "Santa Margherita d'Adige"]},
-      {"istituito": "Santa Caterina d'Este", "data": "2024-01-22", "soppressi": ["Carceri", "Vighizzolo d'Este"]}
+      {"istituito": "Santa Caterina d'Este", "data": "2024-01-22", "soppressi": ["Carceri", "Vighizzolo d'Este"]},
+      {"istituito": "Atesia", "data": "2026-12-31", "soppressi": ["Granze", "Sant'Elena"]}
     ],
     "comuni": [
       {"codice": "PD 1", "nome": "Abano Terme", "inchieste": [{"anno": "+", "m": "74", "f": "45"}]},
